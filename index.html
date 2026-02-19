@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zenith JAMB Pro - CBT Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+        .glass {
+            background: rgba(30, 58, 138, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(251, 191, 36, 0.1);
+        }
+        .glass-strong {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+        .option-card {
+            transition: all 0.3s ease;
+        }
+        .option-card:hover {
+            transform: translateX(5px);
+        }
+        .option-card.selected {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+        }
+        .option-card.correct {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .option-card.wrong {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+        }
+        .subject-card {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.2) 0%, rgba(30, 41, 59, 0.3) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.1);
+        }
+        .subject-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+        }
+        .timer-warning { animation: pulse-red 1s infinite; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+
+    <!-- Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-600 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-amber-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-strong border-b border-amber-500/20">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-white"></i>
+                    </div>
+                    <div>
+                        <span class="text-lg font-bold">Zenith JAMB Pro</span>
+                        <span class="text-xs text-amber-400 block">CBT Practice</span>
+                    </div>
+                </div>
+                <div id="user-display" class="hidden flex items-center gap-2">
+                    <i class="fas fa-user-circle text-amber-400"></i>
+                    <span id="user-name" class="text-sm font-medium"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-20 pb-12 px-4 max-w-7xl mx-auto relative z-10">
+
+        <!-- Login/Register View -->
+        <div id="auth-view" class="view-section">
+            <div class="max-w-md mx-auto mt-10">
+                <div class="glass-strong rounded-2xl p-8 border border-amber-500/20">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center">
+                            <i class="fas fa-graduation-cap text-3xl text-white"></i>
+                        </div>
+                        <h1 class="text-3xl font-bold mb-2">Welcome</h1>
+                        <p class="text-gray-400">Start your JAMB preparation journey</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Full Name</label>
+                            <input type="text" id="student-name" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 focus:outline-none text-white" placeholder="Enter your full name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Email</label>
+                            <input type="email" id="student-email" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 focus:outline-none text-white" placeholder="Enter your email">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">Phone Number</label>
+                            <input type="tel" id="student-phone" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 focus:border-amber-400 focus:outline-none text-white" placeholder="Enter your phone number">
+                        </div>
+                        <button onclick="registerStudent()" class="w-full btn-primary text-white py-4 rounded-xl font-bold text-lg mt-6">
+                            Start Free Practice
+                        </button>
+                    </div>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-sm text-gray-400">Already have an account? <button onclick="showLogin()" class="text-amber-400 font-medium">Login</button></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard View -->
+        <div id="dashboard-view" class="view-section hidden">
+            <div class="glass-strong rounded-2xl p-6 mb-6 border border-amber-500/20">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold mb-1">Welcome back, <span id="dashboard-name" class="gold-gradient"></span>!</h2>
+                        <p class="text-gray-400">Ready to ace your JAMB exam?</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="showSubjects()" class="btn-primary px-6 py-3 rounded-xl font-bold">
+                            <i class="fas fa-play mr-2"></i>Start Exam
+                        </button>
+                        <button onclick="showUpgrade()" class="bg-amber-500/20 border border-amber-500/30 text-amber-400 px-6 py-3 rounded-xl font-bold">
+                            <i class="fas fa-crown mr-2"></i>Upgrade
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="glass-strong rounded-xl p-4 text-center border border-amber-500/10">
+                    <div class="text-3xl font-bold text-amber-400" id="stat-exams">0</div>
+                    <div class="text-xs text-gray-400">Exams Taken</div>
+                </div>
+                <div class="glass-strong rounded-xl p-4 text-center border border-amber-500/10">
+                    <div class="text-3xl font-bold text-green-400" id="stat-avg">0%</div>
+                    <div class="text-xs text-gray-400">Average Score</div>
+                </div>
+                <div class="glass-strong rounded-xl p-4 text-center border border-amber-500/10">
+                    <div class="text-3xl font-bold text-blue-400" id="stat-questions">0</div>
+                    <div class="text-xs text-gray-400">Questions Attempted</div>
+                </div>
+                <div class="glass-strong rounded-xl p-4 text-center border border-amber-500/10">
+                    <div class="text-3xl font-bold text-purple-400" id="stat-time">0h</div>
+                    <div class="text-xs text-gray-400">Study Time</div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="glass-strong rounded-2xl p-6 border border-amber-500/10">
+                <h3 class="text-lg font-semibold mb-4 text-amber-400">Recent Activity</h3>
+                <div id="activity-list" class="space-y-3">
+                    <div class="text-center text-gray-500 py-4">No exams taken yet. Start your first practice!</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subjects Selection View -->
+        <div id="subjects-view" class="view-section hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold mb-2">Select Subject</h2>
+                <p class="text-gray-400">Choose a subject to start your practice</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Use of English - 60 questions -->
+                <div onclick="startExam('english')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-purple-500/20 flex items-center justify-center">
+                            <i class="fas fa-language text-2xl text-purple-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Use of English</h3>
+                            <span class="text-amber-400 text-sm">60 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Comprehension, Lexis, Structure</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Mathematics - 40 questions -->
+                <div onclick="startExam('mathematics')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                            <i class="fas fa-calculator text-2xl text-blue-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Mathematics</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Algebra, Calculus, Statistics</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Physics - 40 questions -->
+                <div onclick="startExam('physics')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                            <i class="fas fa-atom text-2xl text-amber-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Physics</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Mechanics, Waves, Electricity</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Chemistry - 40 questions -->
+                <div onclick="startExam('chemistry')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-green-500/20 flex items-center justify-center">
+                            <i class="fas fa-flask text-2xl text-green-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Chemistry</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Organic, Inorganic, Physical</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Biology - 40 questions -->
+                <div onclick="startExam('biology')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-rose-500/20 flex items-center justify-center">
+                            <i class="fas fa-dna text-2xl text-rose-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Biology</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Ecology, Genetics, Anatomy</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Government - 40 questions -->
+                <div onclick="startExam('government')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-indigo-500/20 flex items-center justify-center">
+                            <i class="fas fa-landmark text-2xl text-indigo-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Government</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Political Systems, Constitution</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Economics - 40 questions -->
+                <div onclick="startExam('economics')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                            <i class="fas fa-chart-pie text-2xl text-cyan-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Economics</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Micro & Macro Economics</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+
+                <!-- Literature - 40 questions -->
+                <div onclick="startExam('literature')" class="subject-card rounded-xl p-6 cursor-pointer transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-14 h-14 rounded-xl bg-pink-500/20 flex items-center justify-center">
+                            <i class="fas fa-book-open text-2xl text-pink-400"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg">Literature</h3>
+                            <span class="text-amber-400 text-sm">40 Questions</span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Prose, Poetry, Drama</span>
+                        <i class="fas fa-arrow-right text-amber-400"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exam View -->
+        <div id="exam-view" class="view-section hidden">
+            <!-- Timer Header -->
+            <div class="glass-strong rounded-xl p-4 mb-4 sticky top-20 z-40 border border-amber-500/20">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 id="exam-subject" class="font-bold text-lg">Mathematics</h3>
+                        <span class="text-sm text-gray-400">Question <span id="current-q">1</span> of <span id="total-q">40</span></span>
+                    </div>
+                    <div class="flex items-center gap-3 bg-blue-900/30 px-4 py-2 rounded-lg border border-amber-500/20" id="timer-container">
+                        <i class="fas fa-clock text-amber-400"></i>
+                        <span id="timer-display" class="font-mono font-bold text-xl">30:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-strong rounded-xl p-6 mb-4 border border-amber-500/10">
+                <div class="mb-4">
+                    <span id="question-topic" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20 mb-3">Algebra</span>
+                    <h2 id="question-text" class="text-lg font-medium leading-relaxed">Loading question...</h2>
+                </div>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex justify-between items-center">
+                <button onclick="previousQuestion()" id="prev-btn" class="px-4 py-2 rounded-lg bg-white/5 text-white disabled:opacity-50" disabled>
+                    <i class="fas fa-arrow-left mr-2"></i>Previous
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="flagQuestion()" id="flag-btn" class="px-4 py-2 rounded-lg bg-amber-500/20 text-amber-400">
+                        <i class="fas fa-flag"></i>
+                    </button>
+                    <button onclick="nextQuestion()" id="next-btn" class="px-6 py-2 rounded-lg btn-primary text-white font-bold">
+                        Next<i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Navigator -->
+            <div class="mt-6 glass-strong rounded-xl p-4 border border-amber-500/10">
+                <div class="text-sm text-gray-400 mb-2">Question Navigator</div>
+                <div id="question-grid" class="flex flex-wrap gap-2"></div>
+            </div>
+        </div>
+
+        <!-- Results View -->
+        <div id="results-view" class="view-section hidden">
+            <div class="max-w-md mx-auto">
+                <div class="glass-strong rounded-2xl p-8 text-center border border-amber-500/20">
+                    <div class="w-32 h-32 mx-auto mb-6 relative">
+                        <svg class="progress-ring w-32 h-32" viewBox="0 0 100 100">
+                            <circle class="text-gray-700" stroke-width="6" stroke="currentColor" fill="transparent" r="44" cx="50" cy="50"/>
+                            <circle id="result-circle" class="progress-ring-circle text-amber-400" stroke-width="6" stroke-linecap="round" stroke="currentColor" fill="transparent" r="44" cx="50" cy="50" stroke-dasharray="276.46" stroke-dashoffset="69.12"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span id="result-percentage" class="text-4xl font-bold">75%</span>
+                        </div>
+                    </div>
+
+                    <h2 class="text-2xl font-bold mb-2">Exam Completed!</h2>
+                    <p id="result-message" class="text-gray-400 mb-6">Great work!</p>
+
+                    <div class="grid grid-cols-3 gap-3 mb-6">
+                        <div class="bg-blue-900/30 rounded-lg p-3">
+                            <div id="result-correct" class="text-2xl font-bold text-green-400">30</div>
+                            <div class="text-xs text-gray-400">Correct</div>
+                        </div>
+                        <div class="bg-blue-900/30 rounded-lg p-3">
+                            <div id="result-wrong" class="text-2xl font-bold text-red-400">10</div>
+                            <div class="text-xs text-gray-400">Wrong</div>
+                        </div>
+                        <div class="bg-blue-900/30 rounded-lg p-3">
+                            <div id="result-time" class="text-2xl font-bold text-amber-400">25:00</div>
+                            <div class="text-xs text-gray-400">Time Used</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <button onclick="reviewAnswers()" class="w-full py-3 rounded-lg bg-white/10 text-white font-medium">
+                            <i class="fas fa-eye mr-2"></i>Review Answers
+                        </button>
+                        <button onclick="showSubjects()" class="w-full py-3 rounded-lg btn-primary text-white font-bold">
+                            <i class="fas fa-redo mr-2"></i>New Exam
+                        </button>
+                        <button onclick="showDashboard()" class="w-full py-3 rounded-lg bg-amber-500/20 text-amber-400 font-bold">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upgrade/Payment View -->
+        <div id="upgrade-view" class="view-section hidden">
+            <div class="max-w-2xl mx-auto">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-2">Upgrade to Premium</h2>
+                    <p class="text-gray-400">Unlock all features and excel in JAMB</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- Free Plan -->
+                    <div class="glass-strong rounded-xl p-6 border border-white/10">
+                        <h3 class="text-xl font-bold mb-2">Free</h3>
+                        <div class="text-3xl font-bold text-amber-400 mb-4">₦0</div>
+                        <ul class="space-y-2 text-sm text-gray-400 mb-6">
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>20 questions per subject</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>Basic timer</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>Score tracking</li>
+                            <li><i class="fas fa-times text-red-400 mr-2"></i>Full question bank</li>
+                            <li><i class="fas fa-times text-red-400 mr-2"></i>Detailed explanations</li>
+                        </ul>
+                        <button class="w-full py-3 rounded-lg bg-white/5 text-white font-medium">Current Plan</button>
+                    </div>
+
+                    <!-- Premium Plan -->
+                    <div class="glass-strong rounded-xl p-6 border border-amber-500/30 relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-amber-500 text-blue-900 px-4 py-1 rounded-full text-xs font-bold">POPULAR</div>
+                        <h3 class="text-xl font-bold mb-2">Premium</h3>
+                        <div class="text-3xl font-bold text-amber-400 mb-4">₦2,000</div>
+                        <ul class="space-y-2 text-sm text-gray-400 mb-6">
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>500+ questions per subject</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>Adjustable timer</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>Detailed explanations</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>Performance analytics</li>
+                            <li><i class="fas fa-check text-green-400 mr-2"></i>Download PDF reports</li>
+                        </ul>
+                        <button onclick="makePayment()" class="w-full py-3 rounded-lg btn-primary text-white font-bold">
+                            Upgrade Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="mt-8 glass-strong rounded-xl p-6 border border-amber-500/10">
+                    <h3 class="text-lg font-semibold mb-4 text-center">Payment Methods</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center p-4 rounded-lg bg-white/5">
+                            <i class="fas fa-mobile-alt text-2xl text-amber-400 mb-2"></i>
+                            <div class="text-sm">USSD</div>
+                        </div>
+                        <div class="text-center p-4 rounded-lg bg-white/5">
+                            <i class="fas fa-credit-card text-2xl text-amber-400 mb-2"></i>
+                            <div class="text-sm">Card</div>
+                        </div>
+                        <div class="text-center p-4 rounded-lg bg-white/5">
+                            <i class="fas fa-university text-2xl text-amber-400 mb-2"></i>
+                            <div class="text-sm">Transfer</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <div class="glass-strong rounded-xl px-6 py-4 flex items-center gap-3 border border-amber-500/30">
+            <i id="toast-icon" class="fas fa-check-circle text-amber-400"></i>
+            <span id="toast-message">Operation successful</span>
+        </div>
+    </div>
+
+    <script>
+        // Question Banks (Sample questions - you can add more)
+        const questionBanks = {
+            english: {
+                name: 'Use of English',
+                questions: 60,
+                time: 60, // minutes
+                topics: ['Comprehension', 'Lexis', 'Structure', 'Oral English'],
+                questionsList: [
+                    {
+                        topic: 'Comprehension',
+                        question: 'Choose the word that best completes the sentence: "The _______ of the matter is that we need more time."',
+                        options: ['crux', 'crew', 'cruise', 'crumb'],
+                        correct: 0,
+                        explanation: '"Crux" means the decisive or most important point at issue.'
+                    },
+                    {
+                        topic: 'Lexis',
+                        question: 'What is the antonym of "benevolent"?',
+                        options: ['Kind', 'Malevolent', 'Generous', 'Charitable'],
+                        correct: 1,
+                        explanation: 'Malevolent means having or showing a wish to do evil to others.'
+                    },
+                    {
+                        topic: 'Structure',
+                        question: 'Identify the grammatical error: "Each of the boys are coming."',
+                        options: ['Each', 'of', 'boys', 'are'],
+                        correct: 3,
+                        explanation: '"Each" is singular, so it should be "is coming" not "are coming".'
+                    }
+                    // Add 57 more questions...
+                ]
+            },
+            mathematics: {
+                name: 'Mathematics',
+                questions: 40,
+                time: 45,
+                topics: ['Algebra', 'Calculus', 'Statistics', 'Geometry', 'Trigonometry'],
+                questionsList: [
+                    {
+                        topic: 'Algebra',
+                        question: 'If log₂(x) = 5, what is the value of x?',
+                        options: ['10', '25', '32', '64'],
+                        correct: 2,
+                        explanation: 'If log₂(x) = 5, then x = 2⁵ = 32'
+                    },
+                    {
+                        topic: 'Calculus',
+                        question: 'What is the derivative of f(x) = 3x² + 2x - 5?',
+                        options: ['6x + 2', '6x - 2', '3x + 2', '6x² + 2'],
+                        correct: 0,
+                        explanation: 'Using the power rule: d/dx(3x²) = 6x, d/dx(2x) = 2'
+                    },
+                    {
+                        topic: 'Statistics',
+                        question: 'What is the mean of: 4, 8, 6, 10, 12?',
+                        options: ['6', '7', '8', '9'],
+                        correct: 2,
+                        explanation: 'Mean = (4+8+6+10+12)/5 = 40/5 = 8'
+                    }
+                    // Add 37 more questions...
+                ]
+            },
+            physics: {
+                name: 'Physics',
+                questions: 40,
+                time: 45,
+                topics: ['Mechanics', 'Waves', 'Electricity', 'Modern Physics', 'Thermodynamics'],
+                questionsList: [
+                    {
+                        topic: 'Mechanics',
+                        question: 'What is the acceleration due to gravity on Earth?',
+                        options: ['8.8 m/s²', '9.8 m/s²', '10.8 m/s²', '11.8 m/s²'],
+                        correct: 1,
+                        explanation: 'Standard acceleration due to gravity is approximately 9.8 m/s².'
+                    },
+                    {
+                        topic: 'Electricity',
+                        question: 'Ohm\'s Law states that V = ?',
+                        options: ['I/R', 'I×R', 'R/I', 'I+R'],
+                        correct: 1,
+                        explanation: 'Ohm\'s Law: Voltage (V) = Current (I) × Resistance (R)'
+                    },
+                    {
+                        topic: 'Waves',
+                        question: 'What is the relationship between frequency (f) and wavelength (λ)?',
+                        options: ['v = fλ', 'v = f/λ', 'v = λ/f', 'v = f+λ'],
+                        correct: 0,
+                        explanation: 'Wave velocity = frequency × wavelength (v = fλ)'
+                    }
+                    // Add 37 more questions...
+                ]
+            },
+            chemistry: {
+                name: 'Chemistry',
+                questions: 40,
+                time: 45,
+                topics: ['Organic', 'Inorganic', 'Physical', 'Atomic Structure', 'Stoichiometry'],
+                questionsList: [
+                    {
+                        topic: 'Atomic Structure',
+                        question: 'What is the atomic number of Oxygen?',
+                        options: ['6', '7', '8', '9'],
+                        correct: 2,
+                        explanation: 'Oxygen has atomic number 8, meaning it has 8 protons.'
+                    },
+                    {
+                        topic: 'Chemical Bonds',
+                        question: 'What type of bond is formed between sodium and chlorine in NaCl?',
+                        options: ['Covalent', 'Ionic', 'Metallic', 'Hydrogen'],
+                        correct: 1,
+                        explanation: 'NaCl is an ionic compound formed by electron transfer.'
+                    },
+                    {
+                        topic: 'Acids & Bases',
+                        question: 'What is the pH of pure water at 25°C?',
+                        options: ['6', '7', '8', '9'],
+                        correct: 1,
+                        explanation: 'Pure water is neutral with a pH of 7.'
+                    }
+                    // Add 37 more questions...
+                ]
+            },
+            biology: {
+                name: 'Biology',
+                questions: 40,
+                time: 45,
+                topics: ['Cell Biology', 'Genetics', 'Ecology', 'Human Anatomy', 'Evolution'],
+                questionsList: [
+                    {
+                        topic: 'Cell Biology',
+                        question: 'Which organelle is known as the "powerhouse of the cell"?',
+                        options: ['Nucleus', 'Mitochondria', 'Ribosome', 'Golgi body'],
+                        correct: 1,
+                        explanation: 'Mitochondria produce ATP through cellular respiration.'
+                    },
+                    {
+                        topic: 'Genetics',
+                        question: 'What is the shape of DNA?',
+                        options: ['Linear', 'Circular', 'Double helix', 'Single strand'],
+                        correct: 2,
+                        explanation: 'DNA has a double helix structure.'
+                    },
+                    {
+                        topic: 'Ecology',
+                        question: 'What is the primary source of energy for most ecosystems?',
+                        options: ['Wind', 'Water', 'Sun', 'Geothermal'],
+                        correct: 2,
+                        explanation: 'The sun provides energy for photosynthesis.'
+                    }
+                    // Add 37 more questions...
+                ]
+            },
+            government: {
+                name: 'Government',
+                questions: 40,
+                time: 45,
+                topics: ['Political Systems', 'Constitution', 'Arms of Government', 'Citizenship', 'Foreign Policy'],
+                questionsList: [
+                    {
+                        topic: 'Political Systems',
+                        question: 'What type of government does Nigeria operate?',
+                        options: ['Unitary', 'Federal', 'Confederal', 'Monarchy'],
+                        correct: 1,
+                        explanation: 'Nigeria operates a federal system.'
+                    },
+                    {
+                        topic: 'Constitution',
+                        question: 'When was the current Nigerian Constitution adopted?',
+                        options: ['1960', '1979', '1999', '2015'],
+                        correct: 2,
+                        explanation: 'The 1999 Constitution came into effect on May 29, 1999.'
+                    },
+                    {
+                        topic: 'Arms of Government',
+                        question: 'Which arm makes laws in Nigeria?',
+                        options: ['Executive', 'Legislature', 'Judiciary', 'Civil Service'],
+                        correct: 1,
+                        explanation: 'The Legislature (National Assembly) makes laws.'
+                    }
+                    // Add 37 more questions...
+                ]
+            },
+            economics: {
+                name: 'Economics',
+                questions: 40,
+                time: 45,
+                topics: ['Microeconomics', 'Macroeconomics', 'Trade', 'Money', 'Development'],
+                questionsList: [
+                    {
+                        topic: 'Microeconomics',
+                        question: 'What happens when demand exceeds supply?',
+                        options: ['Surplus', 'Shortage', 'Equilibrium', 'Inflation'],
+                        correct: 1,
+                        explanation: 'When demand > supply, a shortage occurs.'
+                    },
+                    {
+                        topic: 'Macroeconomics',
+                        question: 'What does GDP stand for?',
+                        options: ['Gross Domestic Product', 'General Domestic Product', 'Gross Development Product', 'General Development Product'],
+                        correct: 0,
+                        explanation: 'GDP = Gross Domestic Product.'
+                    },
+                    {
+                        topic: 'Trade',
+                        question: 'What is the difference between exports and imports called?',
+                        options: ['Balance of trade', 'Exchange rate', 'Inflation rate', 'Interest rate'],
+                        correct: 0,
+                        explanation: 'Balance of trade = Total exports - Total imports.'
+                    }
+                    // Add 37 more questions...
+                ]
+            },
+            literature: {
+                name: 'Literature',
+                questions: 40,
+                time: 45,
+                topics: ['Literary Terms', 'Drama', 'Poetry', 'Prose', 'African Literature'],
+                questionsList: [
+                    {
+                        topic: 'Literary Terms',
+                        question: 'What is the main idea of a story called?',
+                        options: ['Plot', 'Theme', 'Setting', 'Character'],
+                        correct: 1,
+                        explanation: 'The theme is the central idea or message.'
+                    },
+                    {
+                        topic: 'Drama',
+                        question: 'Who wrote "Romeo and Juliet"?',
+                        options: ['Charles Dickens', 'William Shakespeare', 'Jane Austen', 'George Orwell'],
+                        correct: 1,
+                        explanation: 'Romeo and Juliet was written by William Shakespeare.'
+                    },
+                    {
+                        topic: 'Poetry',
+                        question: 'What is a 14-line poem called?',
+                        options: ['Ode', 'Sonnet', 'Elegy', 'Epic'],
+                        correct: 1,
+                        explanation: 'A sonnet is a 14-line poem with specific rhyme scheme.'
+                    }
+                    // Add 37 more questions...
+                ]
+            }
+        };
+
+        // App State
+        let appState = {
+            currentUser: null,
+            currentSubject: null,
+            currentQuestions: [],
+            currentQuestionIndex: 0,
+            answers: {},
+            flagged: [],
+            timer: null,
+            timeLeft: 0,
+            examHistory: JSON.parse(localStorage.getItem('jambExamHistory') || '[]')
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            checkLoggedInUser();
+        });
+
+        // Check if user is logged in
+        function checkLoggedInUser() {
+            const user = JSON.parse(localStorage.getItem('jambUser'));
+            if (user) {
+                appState.currentUser = user;
+                showDashboard();
+            } else {
+                showView('auth-view');
+            }
+        }
+
+        // View Navigation
+        function showView(viewId) {
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+            
+            if (viewId === 'dashboard-view') {
+                document.getElementById('user-display').classList.remove('hidden');
+            } else {
+                document.getElementById('user-display').classList.add('hidden');
+            }
+        }
+
+        // Register Student
+        function registerStudent() {
+            const name = document.getElementById('student-name').value.trim();
+            const email = document.getElementById('student-email').value.trim();
+            const phone = document.getElementById('student-phone').value.trim();
+
+            if (!name || !email || !phone) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            const user = {
+                name,
+                email,
+                phone,
+                registered: new Date().toISOString(),
+                isPremium: false
+            };
+
+            localStorage.setItem('jambUser', JSON.stringify(user));
+            appState.currentUser = user;
+            
+            showToast('Registration successful!', 'success');
+            showDashboard();
+        }
+
+        // Show Dashboard
+        function showDashboard() {
+            if (!appState.currentUser) {
+                showView('auth-view');
+                return;
+            }
+
+            document.getElementById('dashboard-name').textContent = appState.currentUser.name;
+            document.getElementById('user-name').textContent = appState.currentUser.name;
+            
+            // Update stats
+            updateDashboardStats();
+            
+            showView('dashboard-view');
+        }
+
+        // Update Dashboard Stats
+        function updateDashboardStats() {
+            const history = appState.examHistory;
+            document.getElementById('stat-exams').textContent = history.length;
+            
+            const avgScore = history.length > 0 
+                ? Math.round(history.reduce((acc, h) => acc + h.score, 0) / history.length) 
+                : 0;
+            document.getElementById('stat-avg').textContent = avgScore + '%';
+            
+            const totalQuestions = history.reduce((acc, h) => acc + h.totalQuestions, 0);
+            document.getElementById('stat-questions').textContent = totalQuestions;
+            
+            // Update activity list
+            const activityList = document.getElementById('activity-list');
+            if (history.length === 0) {
+                activityList.innerHTML = '<div class="text-center text-gray-500 py-4">No exams taken yet. Start your first practice!</div>';
+            } else {
+                activityList.innerHTML = history.slice(-5).reverse().map(h => `
+                    <div class="flex justify-between items-center p-3 rounded-lg bg-blue-900/20 border border-blue-500/10">
+                        <div>
+                            <div class="font-medium">${h.subject}</div>
+                            <div class="text-sm text-gray-400">${new Date(h.date).toLocaleDateString()}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-bold ${h.score >= 70 ? 'text-green-400' : h.score >= 50 ? 'text-amber-400' : 'text-red-400'}">${h.score}%</div>
+                            <div class="text-xs text-gray-500">${h.correct}/${h.totalQuestions}</div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Show Subjects
+        function showSubjects() {
+            showView('subjects-view');
+        }
+
+        // Show Upgrade
+        function showUpgrade() {
+            showView('upgrade-view');
+        }
+
+        // Make Payment
+        function makePayment() {
+            // Integrate Paystack or Flutterwave here
+            showToast('Payment integration coming soon! Contact admin for manual upgrade.', 'info');
+            
+            // For demo, you can manually set premium
+            if (confirm('For testing: Set this account as premium?')) {
+                appState.currentUser.isPremium = true;
+                localStorage.setItem('jambUser', JSON.stringify(appState.currentUser));
+                showToast('Upgraded to Premium!', 'success');
+                showDashboard();
+            }
+        }
+
+        // Start Exam
+        function startExam(subjectKey) {
+            const subject = questionBanks[subjectKey];
+            if (!subject) return;
+
+            // Check if premium for full access
+            const isPremium = appState.currentUser?.isPremium || false;
+            const questionCount = isPremium ? subject.questions : Math.min(20, subject.questionsList.length);
+            
+            // Shuffle and select questions
+            appState.currentQuestions = [...subject.questionsList]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, questionCount);
+            
+            appState.currentSubject = subjectKey;
+            appState.currentQuestionIndex = 0;
+            appState.answers = {};
+            appState.flagged = [];
+            
+            // Set timer (adjustable based on question count)
+            const timePerQuestion = subjectKey === 'english' ? 1 : 1.5; // minutes
+            appState.timeLeft = questionCount * timePerQuestion * 60; // seconds
+            
+            document.getElementById('exam-subject').textContent = subject.name;
+            document.getElementById('total-q').textContent = questionCount;
+            
+            showView('exam-view');
+            renderQuestion();
+            startTimer();
+            renderQuestionGrid();
+        }
+
+        // Render Question
+        function renderQuestion() {
+            const question = appState.currentQuestions[appState.currentQuestionIndex];
+            const qIndex = appState.currentQuestionIndex;
+
+            document.getElementById('current-q').textContent = qIndex + 1;
+            document.getElementById('question-topic').textContent = question.topic;
+            document.getElementById('question-text').textContent = question.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const isSelected = appState.answers[qIndex] === index;
+                
+                const btn = document.createElement('button');
+                btn.className = `option-card w-full text-left p-4 rounded-xl border-2 ${isSelected ? 'selected border-transparent' : 'border-white/10 bg-white/5 hover:border-amber-400/50'} flex items-center gap-3`;
+                btn.onclick = () => selectOption(index);
+                
+                btn.innerHTML = `
+                    <div class="w-8 h-8 rounded-full ${isSelected ? 'bg-white/20' : 'bg-white/10'} flex items-center justify-center font-bold text-sm">
+                        ${String.fromCharCode(65 + index)}
+                    </div>
+                    <span class="flex-1">${option}</span>
+                `;
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('prev-btn').disabled = qIndex === 0;
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (qIndex === appState.currentQuestions.length - 1) {
+                nextBtn.innerHTML = 'Finish <i class="fas fa-check ml-2"></i>';
+                nextBtn.onclick = finishExam;
+            } else {
+                nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right ml-2"></i>';
+                nextBtn.onclick = nextQuestion;
+            }
+
+            updateQuestionGrid();
+        }
+
+        // Select Option
+        function selectOption(index) {
+            appState.answers[appState.currentQuestionIndex] = index;
+            renderQuestion();
+            
+            setTimeout(() => {
+                if (appState.currentQuestionIndex < appState.currentQuestions.length - 1) {
+                    nextQuestion();
+                }
+            }, 500);
+        }
+
+        // Navigation
+        function nextQuestion() {
+            if (appState.currentQuestionIndex < appState.currentQuestions.length - 1) {
+                appState.currentQuestionIndex++;
+                renderQuestion();
+            }
+        }
+
+        function previousQuestion() {
+            if (appState.currentQuestionIndex > 0) {
+                appState.currentQuestionIndex--;
+                renderQuestion();
+            }
+        }
+
+        function flagQuestion() {
+            const index = appState.currentQuestionIndex;
+            if (appState.flagged.includes(index)) {
+                appState.flagged = appState.flagged.filter(i => i !== index);
+                showToast('Question unflagged');
+            } else {
+                appState.flagged.push(index);
+                showToast('Question flagged for review');
+            }
+            renderQuestion();
+        }
+
+        // Timer
+        function startTimer() {
+            if (appState.timer) clearInterval(appState.timer);
+            updateTimerDisplay();
+            
+            appState.timer = setInterval(() => {
+                appState.timeLeft--;
+                updateTimerDisplay();
+                
+                if (appState.timeLeft <= 0) {
+                    finishExam();
+                }
+                
+                if (appState.timeLeft === 60) {
+                    document.getElementById('timer-container').classList.add('timer-warning');
+                    showToast('1 minute remaining!', 'warning');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(appState.timeLeft / 60);
+            const seconds = appState.timeLeft % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Question Grid
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < appState.currentQuestions.length; i++) {
+                const btn = document.createElement('button');
+                const isAnswered = appState.answers[i] !== undefined;
+                const isFlagged = appState.flagged.includes(i);
+                const isCurrent = i === appState.currentQuestionIndex;
+                
+                let classes = 'w-8 h-8 rounded text-sm font-bold transition ';
+                if (isCurrent) {
+                    classes += 'bg-amber-500 text-blue-900';
+                } else if (isAnswered) {
+                    classes += 'bg-blue-600/30 text-blue-400 border border-blue-400/30';
+                } else if (isFlagged) {
+                    classes += 'bg-amber-500/20 text-amber-400 border border-amber-400/50';
+                } else {
+                    classes += 'bg-white/5 text-gray-400';
+                }
+                
+                btn.className = classes;
+                btn.textContent = i + 1;
+                btn.onclick = () => {
+                    appState.currentQuestionIndex = i;
+                    renderQuestion();
+                };
+                
+                grid.appendChild(btn);
+            }
+        }
+
+        // Finish Exam
+        function finishExam() {
+            clearInterval(appState.timer);
+            
+            const timeUsed = (appState.currentQuestions.length * (appState.currentSubject === 'english' ? 60 : 90)) - appState.timeLeft;
+            const minutes = Math.floor(timeUsed / 60);
+            const seconds = timeUsed % 60;
+            
+            let correct = 0;
+            let wrong = 0;
+            
+            appState.currentQuestions.forEach((q, index) => {
+                if (appState.answers[index] === q.correct) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+            
+            const percentage = Math.round((correct / appState.currentQuestions.length) * 100);
+            
+            // Save to history
+            const examRecord = {
+                date: new Date().toISOString(),
+                subject: questionBanks[appState.currentSubject].name,
+                score: percentage,
+                correct: correct,
+                totalQuestions: appState.currentQuestions.length,
+                time: `${minutes}:${seconds.toString().padStart(2, '0')}`
+            };
+            
+            appState.examHistory.push(examRecord);
+            localStorage.setItem('jambExamHistory', JSON.stringify(appState.examHistory));
+            
+            // Show results
+            document.getElementById('result-percentage').textContent = percentage + '%';
+            document.getElementById('result-correct').textContent = correct;
+            document.getElementById('result-wrong').textContent = wrong;
+            document.getElementById('result-time').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            const circle = document.getElementById('result-circle');
+            const circumference = 2 * Math.PI * 44;
+            const offset = circumference - (percentage / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+            
+            if (percentage >= 70) {
+                document.getElementById('result-message').textContent = 'Excellent! You\'re JAMB ready!';
+            } else if (percentage >= 50) {
+                document.getElementById('result-message').textContent = 'Good job! Keep practicing!';
+            } else {
+                document.getElementById('result-message').textContent = 'Keep practicing! You\'ll improve!';
+            }
+            
+            showView('results-view');
+            updateDashboardStats();
+        }
+
+        // Review Answers
+        function reviewAnswers() {
+            appState.currentQuestionIndex = 0;
+            showView('exam-view');
+            renderQuestionWithAnswers();
+        }
+
+        function renderQuestionWithAnswers() {
+            const question = appState.currentQuestions[appState.currentQuestionIndex];
+            const qIndex = appState.currentQuestionIndex;
+            const userAnswer = appState.answers[qIndex];
+            const isCorrect = userAnswer === question.correct;
+
+            document.getElementById('current-q').textContent = qIndex + 1;
+            document.getElementById('question-topic').textContent = question.topic;
+            document.getElementById('question-text').textContent = question.question;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            question.options.forEach((option, index) => {
+                const btn = document.createElement('div');
+                let classes = 'w-full text-left p-4 rounded-xl border-2 flex items-center gap-3 ';
+                
+                if (index === question.correct) {
+                    classes += 'correct border-green-500';
+                } else if (index === userAnswer && !isCorrect) {
+                    classes += 'wrong border-red-500';
+                } else {
+                    classes += 'border-white/10 bg-white/5 opacity-50';
+                }
+                
+                btn.className = classes;
+                btn.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm">
+                        ${String.fromCharCode(65 + index)}
+                    </div>
+                    <span class="flex-1">${option}</span>
+                `;
+                
+                optionsContainer.appendChild(btn);
+            });
+
+            const explanation = document.createElement('div');
+            explanation.className = 'mt-4 p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-sm';
+            explanation.innerHTML = `<strong class="text-amber-400">Explanation:</strong> ${question.explanation}`;
+            optionsContainer.appendChild(explanation);
+
+            document.getElementById('prev-btn').disabled = qIndex === 0;
+            document.getElementById('prev-btn').onclick = () => {
+                appState.currentQuestionIndex--;
+                renderQuestionWithAnswers();
+            };
+            
+            const nextBtn = document.getElementById('next-btn');
+            if (qIndex === appState.currentQuestions.length - 1) {
+                nextBtn.innerHTML = 'Finish Review <i class="fas fa-check ml-2"></i>';
+                nextBtn.onclick = () => showView('results-view');
+            } else {
+                nextBtn.innerHTML = 'Next <i class="fas fa-arrow-right ml-2"></i>';
+                nextBtn.onclick = () => {
+                    appState.currentQuestionIndex++;
+                    renderQuestionWithAnswers();
+                };
+            }
+        }
+
+        // Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+            
+            msg.textContent = message;
+            icon.className = type === 'error' ? 'fas fa-times-circle text-red-400' : 
+                           type === 'warning' ? 'fas fa-exclamation-triangle text-amber-400' :
+                           type === 'info' ? 'fas fa-info-circle text-blue-400' :
+                           'fas fa-check-circle text-amber-400';
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Show Login (for returning users)
+        function showLogin() {
+            showToast('Enter your details to continue', 'info');
+        }
+    </script>
+</body>
+</html>
